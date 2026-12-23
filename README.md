@@ -117,6 +117,10 @@ an OpenGL driver and xdg-desktop-portal with a file chooser backend (e.g.
 xdg-desktop-portal-kde on Plasma). Windows Explorer integration and the Windows
 installer updater are unavailable on Linux.
 
+To get a Fedora package without building locally, open the **Actions** tab, pick
+the **RPM** workflow and press **Run workflow**. Download and unzip the artifact,
+then run `sudo dnf install ./rustyrar-native-*.rpm`.
+
 ```sh
 cargo build --release --locked --manifest-path crates/rustyrar-native/Cargo.toml
 cargo build --release --locked -p rustyrar-cli

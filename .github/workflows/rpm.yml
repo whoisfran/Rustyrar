@@ -1,0 +1,37 @@
+name: RPM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    # Ubuntu's libbz2 soname differs from Fedora's, so a package built there would not install.
+    container: fedora:45
+    steps:
+      - name: Install build dependencies
+        run: dnf install -y git cargo rust gcc-c++ rpm-build pkgconf-pkg-config bzip2-devel libxkbcommon-devel
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        working-directory: crates/rustyrar-native
+        run: cargo build --release --locked
+      - name: Package
+        working-directory: crates/rustyrar-native
+        run: |
+          cargo install cargo-generate-rpm --locked
+          cargo generate-rpm
+      - name: Check that the package installs
+        working-directory: crates/rustyrar-native
+        run: |
+          rpm -qpl --requires target/generate-rpm/*.rpm
+          dnf install -y ./target/generate-rpm/*.rpm
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustyrar-native-rpm
+          path: crates/rustyrar-native/target/generate-rpm/*.rpm
+          if-no-files-found: error
